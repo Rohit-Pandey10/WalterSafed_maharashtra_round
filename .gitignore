@@ -46,3 +46,15 @@ yarn-error.log*
 
 # MCP / Testing artifacts
 .playwright-mcp/
+
+# Agent / Process / Scratch files
+graphify-out/
+review-output/
+DEVSTATE*.md
+DEV_STATE*.md
+GEMINI*
+CLAUDE*
+AGENTS*
+.agent*
+bundle-stats.html
+artifacts/
