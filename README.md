@@ -1,24 +1,20 @@
 # Heirloom (WalterSafed) — Trust-Minimized Digital Inheritance Protocol
 
-> **BitNBuild Hackathon — Maharashtra Round**  
-> *A decentralized, threshold-based Dead Man's Switch and digital asset recovery protocol.*
+A decentralized, threshold-based Dead Man's Switch and digital asset recovery protocol built for the **BitNBuild Hackathon (Maharashtra Round)**.
 
----
-
-[![React](https://img.shields.io/badge/React-19.0-blue?logo=react)](https://react.dev/)
-[![Vite](https://img.shields.io/badge/Vite-8.0-646CFF?logo=vite)](https://vitejs.dev/)
-[![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-v4.0-38BDF8?logo=tailwindcss)](https://tailwindcss.com/)
-[![TypeScript](https://img.shields.io/badge/TypeScript-5.7-3178C6?logo=typescript)](https://www.typescriptlang.org/)
-[![IPFS](https://img.shields.io/badge/Storage-IPFS-65C2CB?logo=ipfs)](https://ipfs.tech/)
+[![React](https://img.shields.io/badge/React-19-blue?logo=react)](https://react.dev/)
+[![Vite](https://img.shields.io/badge/Vite-8-646CFF?logo=vite)](https://vitejs.dev/)
+[![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-3-38BDF8?logo=tailwindcss)](https://tailwindcss.com/)
+[![Solidity](https://img.shields.io/badge/Solidity-Hardhat-363636?logo=solidity)](https://hardhat.org/)
 [![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
 ---
 
-## 📌 Problem Overview
+## Problem Overview
 
-People increasingly hold critical assets digitally — encrypted recovery phrases, private credentials, legal documents, cryptocurrency wallets, and confidential archives. 
+People increasingly hold critical assets digitally — encrypted recovery phrases, private credentials, legal documents, cryptocurrency wallets, and confidential archives.
 
-- **The Inheritence Dilemma:** When an owner becomes permanently unavailable or incapacitated, heirs and beneficiaries often have no reliable way to access these critical assets.
+- **The Inheritance Dilemma:** When an owner becomes permanently unavailable or incapacitated, heirs and beneficiaries often have no reliable way to access these critical assets.
 - **The Inactivity Risk:** Traditional dead man's switches relying solely on a simple timer risk premature disclosure if the owner is temporarily offline, hospitalized, or traveling.
 - **The Centralization Risk:** Entrusting secrets to a single custodian, cloud platform, or administrator creates single points of failure and unauthorized access risks.
 
@@ -26,19 +22,26 @@ People increasingly hold critical assets digitally — encrypted recovery phrase
 
 ---
 
-## ⚡ Key Features
+## Key Features
 
-- 💓 **Owner Heartbeat Signal:** Regular check-ins reset the vault countdown timer, continuously confirming the owner's active status.
-- ⏳ **Fail-Safe Grace Period:** When a heartbeat interval expires without a check-in, the vault automatically enters a protective grace period rather than releasing data immediately.
-- 👥 **Multi-Guardian Quorum Verification:** Designated guardians must independently review and sign off before any vault payload can be unlocked.
-- 🚨 **Emergency Owner Intervention:** The owner retains full authority to cancel an active recovery process or revoke vault configurations at any point during the grace period.
-- 📦 **IPFS CID & Encrypted Payload Integration:** Vault payload metadata and encrypted secrets are linked directly via decentralized IPFS Content Identifiers.
-- 🎭 **Multi-Role Viewfinder:** Seamlessly switch views between **Owner**, **Guardian**, and **Beneficiary** to audit state and fulfill verification duties.
-- 🎨 **OFF+BRAND Architectural Aesthetic:** Designed following the *OFF+BRAND* editorial specification — utilizing warm parchment canvases (`#e5e4e0`), crisp monochromatic typography, and signature iridescent status elements.
+- **Owner Heartbeat Signal:** Regular on-chain check-ins (`heartbeat(vaultId)`) reset the vault countdown timer, confirming the owner's active status.
+- **Fail-Safe Grace Period:** When a heartbeat interval expires without a check-in, anyone can invoke `triggerInactivity(vaultId)` to move the vault into `InGracePeriod` rather than releasing data immediately.
+- **Multi-Guardian Quorum Verification:** Designated guardians independently attest on-chain (`attestVault(vaultId)`) until the configured `guardianThreshold` is reached.
+- **Emergency Owner Intervention:** The owner retains full authority to recover (`heartbeat`) or cancel (`cancelVault`) an active or grace-period vault at any time before claim.
+- **Client-Side AES-256-GCM & IPFS Payloads:** Secrets are encrypted client-side via Web Crypto (`PBKDF2` + `AES-GCM`) and referenced by IPFS Content Identifiers.
+- **Multi-Role Dashboard:** Switch between **Owner**, **Guardian**, and **Beneficiary** views to monitor heartbeats, submit attestations, and claim/decrypt approved vaults.
 
 ---
 
-## 🔄 Vault Lifecycle & State Machine
+## Tech Stack
+
+- **Frontend (`client/`):** React 19, Vite 8, Tailwind CSS 3, Ethers.js v6, Lucide React
+- **Smart Contracts (`contracts/`):** Solidity, Hardhat, OpenZeppelin Contracts, Ethers.js, Chai
+- **Backend (`server/`):** Node.js, Express 5, Mongoose (MongoDB), Ethers.js v6
+
+---
+
+## Vault Lifecycle & State Machine
 
 ```
                   +-----------------------------------+
@@ -50,7 +53,7 @@ People increasingly hold critical assets digitally — encrypted recovery phrase
                                     |
                                     v
                   +-----------------------------------+
-                  |          IN GRACE PERIOD          | <--- Owner can CANCEL at any time
+                  |          IN GRACE PERIOD          | <--- Owner can RECOVER / CANCEL
                   |   (Guardians review & approve)    |
                   +-----------------+-----------------+
                                     |
@@ -71,95 +74,100 @@ People increasingly hold critical assets digitally — encrypted recovery phrase
                   +-----------------------------------+
 ```
 
+See [SPEC.md](SPEC.md) for the full contract interface and mechanism specification.
+
 ---
 
-## 📁 Repository Structure
+## Repository Structure
 
 ```
 WalterSafed_maharashtra_round/
-├── src/
-│   ├── components/
-│   │   ├── CreateVaultModal.tsx      # Modal to construct & configure new inheritance vaults
-│   │   ├── EmptyState.tsx            # Fallback graphic for filtered vault views
-│   │   ├── MetricsRow.tsx            # Live statistical summaries (Active, Grace, Approved)
-│   │   ├── Navbar.tsx                # OFF+BRAND navigation, role filters & wallet state
-│   │   ├── SecretPayloadViewer.tsx   # Decryption & view modal for approved secret payloads
-│   │   ├── Toast.tsx                 # Real-time transaction feedback toast system
-│   │   └── VaultCard.tsx             # Interactive vault status card & execution interface
-│   ├── App.tsx                       # Main application state, filter router & protocol logic
-│   ├── index.css                     # Global Tailwind CSS v4 configuration & theme variables
-│   ├── main.tsx                      # React root entry point
-│   ├── types.ts                      # TypeScript interfaces (Vault, Guardian, UserRole, Status)
-│   └── vite-env.d.ts                 # Vite environment definitions
-├── DESIGN.md                         # OFF+BRAND typography and styling specification
-├── index.html                        # Application HTML shell
-├── package.json                      # Dependencies & scripts
-├── tsconfig.json                     # TypeScript compiler configuration
-└── vite.config.ts                    # Vite build configuration with Tailwind v4 plugin
+├── client/                     # React + Vite frontend & Web Crypto encryption
+│   ├── src/
+│   │   ├── components/         # Navbar, MetricsRow, VaultCard, CreateVaultModal, SecretPayloadViewer, Toast, EmptyState
+│   │   ├── context/            # WalletContext (MetaMask / EIP-1193 provider)
+│   │   ├── contracts/          # Compiled HeirloomVault ABI
+│   │   ├── hooks/              # useDashboardData, useHeirloomVault
+│   │   └── utils/              # Client-side AES-GCM encryption helpers
+│   └── package.json
+├── contracts/                  # Hardhat Solidity project
+│   ├── contracts/              # HeirloomVault.sol
+│   ├── scripts/                # deploy.cjs
+│   ├── test/                   # HeirloomVault.test.cjs
+│   └── package.json
+├── server/                     # Express + Mongoose API & sentinel/storage services
+│   ├── config/                 # MongoDB & key configuration
+│   ├── controllers/            # dashboardController, vaultController
+│   ├── models/                 # VaultRecord schema
+│   ├── routes/                 # /api/v1/dashboard, /api/v1/vaults
+│   ├── scripts/                # seed.js, testCrypto.js, testEndToEnd.js
+│   └── services/               # chainService, sentinelService, storageService
+├── SPEC.md                     # Protocol & contract specification
+├── LICENSE                     # MIT License
+└── package.json                # Root convenience scripts
 ```
 
 ---
 
-## 🚀 Getting Started
+## Getting Started
 
 ### Prerequisites
 
-Ensure you have the following installed on your environment:
-- **Node.js**: v18.0.0 or higher
-- **pnpm** (recommended) or **npm** / **yarn**
+- **Node.js** v18+ (Node 22 recommended)
+- **npm**
+- **MongoDB** (for running the backend server locally)
 
 ### Installation
 
-1. **Clone the Repository**
+1. **Clone the repository**
    ```bash
-   git clone https://github.com/Rosander0/WalterSafed_maharashtra_round.git
+   git clone https://github.com/Rohit-Pandey10/WalterSafed_maharashtra_round.git
    cd WalterSafed_maharashtra_round
    ```
 
-2. **Install Dependencies**
+2. **Install dependencies across packages**
    ```bash
-   pnpm install
-   # or
-   npm install
+   (cd client && npm install)
+   (cd contracts && npm install)
+   (cd server && npm install)
    ```
 
-3. **Start the Development Server**
-   ```bash
-   pnpm dev
-   # or
-   npm run dev
-   ```
-   Open your browser and navigate to `http://localhost:5173` (or the port specified in terminal output).
+3. **Configure environment variables**
+   - Copy `contracts/.env.example` to `contracts/.env` (for contract deployment)
+   - Copy `server/.env.example` to `server/.env` (for MongoDB URI, RPC URL, and storage config)
 
-4. **Build for Production**
-   ```bash
-   pnpm build
-   # or
-   npm run build
-   ```
+### Running Locally
+
+- **Start the frontend dev server:**
+  ```bash
+  npm run dev
+  ```
+- **Start the backend API server:**
+  ```bash
+  npm run dev:server
+  ```
+- **Build the frontend for production:**
+  ```bash
+  npm run build
+  ```
+
+### Running Tests & Lint
+
+- **Smart contract tests (Hardhat):**
+  ```bash
+  npm run test:contracts
+  ```
+- **Crypto engine verification:**
+  ```bash
+  npm run test:crypto
+  ```
+- **Frontend lint:**
+  ```bash
+  cd client && npm run lint
+  ```
 
 ---
 
-## 🎨 Design System
-
-This application adheres to the **OFF+BRAND** design specification defined in [`DESIGN.md`](./DESIGN.md):
-- **Canvas:** Warm Parchment (`#e5e4e0`)
-- **Typography:** Ataero Retina OB Edition / Geometric Editorial Sans
-- **Elevated Surfaces:** Pure Paper White (`#ffffff`)
-- **Accents:** Signature Iridescent Gradient Sphere (`linear-gradient(255deg, #facb00, #f06ba8 30%, #78bae6 65%, #ffffff)`)
-- **Interactive Elements:** Crisp 10px rounded borders with ghost interaction fills and zero elevation box-shadows.
-
----
-
-## 🏆 Hackathon Submission Details
-
-- **Event:** BitNBuild — Maharashtra Round
-- **Problem Statement:** Problem 2 — *Heirloom: Trust-Minimized Digital Inheritance*
-- **Team / Author:** Rosander0
-- **Repository:** [https://github.com/Rosander0/WalterSafed_maharashtra_round.git](https://github.com/Rosander0/WalterSafed_maharashtra_round.git)
-
----
-
-## 📜 License
+## License
 
 This project is open-source and licensed under the [MIT License](LICENSE).
