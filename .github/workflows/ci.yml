@@ -19,6 +19,7 @@ jobs:
       - name: Client install, lint, and build
         working-directory: client
         run: |
+          npm install -g npm@11
           npm ci
           npm run lint
           npm run build
